@@ -26,7 +26,8 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:var(--bg2)}
 .in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -205,11 +206,11 @@ input{flex:1;min-width:0}
 .ava img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* карточка */
-dialog{border:0;padding:0;background:transparent;max-width:min(560px,calc(100vw - 24px));width:100%;margin:auto}
+dialog{border:0;padding:0;background:transparent;max-width:min(560px,calc(100vw - 16px));width:100%;margin:auto;max-height:100dvh}
 dialog::backdrop{background:rgba(31,28,42,.45);backdrop-filter:blur(4px)}
 dialog[open] .card{animation:sheet .55s cubic-bezier(.34,1.56,.64,1)}
 @keyframes sheet{0%{transform:translateY(60px) scale(.9)}60%{transform:translateY(-6px) scale(1.01)}100%{transform:none}}
-.card{background:#fff;border-radius:36px;overflow:hidden;max-height:calc(100vh - 40px);overflow-y:auto;box-shadow:0 30px 60px rgba(31,28,42,.3)}
+.card{background:#fff;border-radius:36px;overflow:hidden;max-height:calc(100vh - 40px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 30px 60px rgba(31,28,42,.3)}
 .card-top{background:radial-gradient(80% 100% at 50% 0%,#FFFFFF,var(--sand));padding:28px 22px 22px;text-align:center;position:relative}
 .card-top .ava{width:118px;height:118px;font-size:36px;border:5px solid #fff;box-shadow:0 14px 30px rgba(45,42,56,.28)}
 .card-top h3{font-size:26px;font-weight:900;margin-top:12px}
@@ -234,7 +235,19 @@ footer{padding:60px 0 64px;font-size:12px;color:var(--ink-2);display:grid;gap:4p
   .orbit{height:380px}
 }
 @media (max-width:700px){
-  .bub{--s:140px!important}
+  .bub{--s:132px!important}
+  .bubbles{gap:14px 10px}
+  .h2{font-size:clamp(28px,8.6vw,44px)}
+  .big1{font-size:clamp(34px,11vw,56px)}.big2{font-size:clamp(52px,17vw,90px)}
+  .pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pill b{font-size:22px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact{padding:16px}.fact b{font-size:24px}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qrow{grid-auto-columns:minmax(240px,82vw)}
+  .card-top .ava{width:96px;height:96px}
+  .brand{font-size:12px}
+  .tabs{width:100%;justify-content:space-between}
+  .tab{padding:7px 10px;font-size:12.5px}
   .bar{grid-template-columns:110px 1fr 44px}
   .team{grid-template-columns:1fr}
   .orbit{height:320px}
@@ -366,14 +379,16 @@ function renderOrbit(P){
   const pool=P.filter(hasAva).sort((a,b)=>(!!b.seg-!!a.seg)||b.vid-a.vid);
   ORB=pool.slice(0,SLOTS.filter(s=>s[2]).length);
   const o=$('orbit');const W=o.clientWidth||520,H=o.clientHeight||460;
-  let i=0;const orbs=SLOTS.filter(s=>s[2]).map(s=>{const p=ORB[i];if(!p)return'';const k=i++;const sz=W<480?Math.round(s[2]*.8):s[2];
-    return `<button class="orb" data-i="${k}" data-d="${s[3]*14}" style="width:${sz}px;height:${sz}px;left:calc(50% + ${s[0]*W}px - ${sz/2}px);top:calc(50% + ${s[1]*H}px - ${sz/2}px)"><span class="orb-in" style="animation-delay:-${k*0.7}s">${ava(p)}</span><span class="lbl">${esc(p.name)}</span></button>`}).join('');
+  const narrow=W<480,lim=narrow?9:99;let i=0;const orbs=SLOTS.filter(s=>s[2]).slice(0,lim).map(s=>{const p=ORB[i];if(!p)return'';const k=i++;const sz=narrow?Math.round(s[2]*.72):s[2];
+    const pad=10,x=Math.max(-(W/2-sz/2-pad),Math.min(W/2-sz/2-pad,s[0]*W)),y=Math.max(-(H/2-sz/2-pad),Math.min(H/2-sz/2-pad,s[1]*H));
+    return `<button class="orb" data-i="${k}" data-d="${narrow?s[3]*6:s[3]*14}" style="width:${sz}px;height:${sz}px;left:calc(50% + ${x}px - ${sz/2}px);top:calc(50% + ${y}px - ${sz/2}px)"><span class="orb-in" style="animation-delay:-${k*0.7}s">${ava(p)}</span><span class="lbl">${esc(p.name)}</span></button>`}).join('');
   const one=S.stream!=='all';
   o.innerHTML=`<span class="ring" style="width:${W*.62}px;height:${W*.62}px;margin:-${W*.31}px 0 0 -${W*.31}px"></span><span class="ring" style="width:${W*.92}px;height:${W*.92}px;margin:-${W*.46}px 0 0 -${W*.46}px"></span>
     <div class="core"><div><b data-to="${P.length}">${fmt(P.length)}</b><span>${one?'человек на потоке':'человек за 5 потоков'}</span></div></div>${orbs}`;
   o.querySelectorAll('.orb').forEach(b=>b.onclick=e=>{squish(b);burst(e.clientX,e.clientY);setTimeout(()=>openCard(ORB[+b.dataset.i]),RM?0:160)});
   o.querySelectorAll('b[data-to]').forEach(countUp);
 }
+const HINT=matchMedia('(max-width:900px)').matches?'Нажми на человека в круге — откроется карточка.':'Наведи на человека справа — увидишь имя, нажми — откроется карточка.';
 function renderHero(P){
   const ss=streams(),one=S.stream!=='all'?ss[0]:null;
   $('heroT1').textContent=one?'поток':'потоки';$('heroT2').textContent=one?'#'+one.n:'29–33';
@@ -384,7 +399,7 @@ function renderHero(P){
   const vids=ss.reduce((a,s)=>a+Object.values(s.chatVideos).reduce((b,c)=>b+c.videos,0),0);
   const sil=ss.reduce((a,s)=>a+Object.values(s.chatMeta||{}).reduce((b,c)=>b+(c.silent10||0),0),0);
   S.notStarted=pts===0;
-  $('heroLead').textContent=one?(S.notStarted?`Поток набирается. Видео стартуют ${(one.video_range||'').split('—')[0].trim().slice(0,5)}. Наведи на человека справа — увидишь имя, нажми — откроется карточка.`:`За неделю — ${fmt(vids)} видео. Наведи на человека справа — увидишь имя, нажми — откроется карточка.`):`${fmt(vids)} видео за пять потоков.`;
+  $('heroLead').textContent=one?(S.notStarted?`Поток набирается. Видео стартуют ${(one.video_range||'').split('—')[0].trim().slice(0,5)}. ${HINT}`:`За неделю — ${fmt(vids)} видео. ${HINT}`):`${fmt(vids)} видео за пять потоков.`;
   renderOrbit(P);
   const items=S.notStarted?[[P.length,'людей на потоке'],[inChat,`зашли в чат · ${pct(inChat,P.length)}%`],[new Set(P.map(p=>p.chat)).size,'команд'],[sil,'молчат в чатах 10+ дней'],[about,`рассказали о себе · ${pct(about,P.length)}%`]]
     :[[P.length,'людей на потоке'],[act,`активных · ${pct(act,P.length)}%`],[P.length-act,`молчунов · ${pct(P.length-act,P.length)}%`],[vids,`видео · ${fmt(pts)} баллов`],[sil,'молчат в чатах 10+ дней'],[about,`рассказали о себе · ${pct(about,P.length)}%`]];
