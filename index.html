@@ -235,13 +235,19 @@ footer{padding:60px 0 64px;font-size:12px;color:var(--ink-2);display:grid;gap:4p
   .orbit{height:380px}
 }
 @media (max-width:700px){
-  .bub{--s:132px!important}
+  .bub{--s:124px!important}
+  .drawer{padding:18px}.drawer-h h3{font-size:20px}
+  .bar{font-size:12.5px}
   .bubbles{gap:14px 10px}
-  .h2{font-size:clamp(28px,8.6vw,44px)}
-  .big1{font-size:clamp(34px,11vw,56px)}.big2{font-size:clamp(52px,17vw,90px)}
+  .h2{font-size:clamp(20px,6.6vw,34px);letter-spacing:-.02em}
+  .puff{overflow-wrap:anywhere}
+  .s h3{font-size:clamp(18px,5.6vw,26px)!important}
+  .big1{font-size:clamp(30px,9.5vw,48px)}.big2{font-size:clamp(46px,14vw,76px)}
+  .core b{font-size:36px}
   .pills{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pill b{font-size:22px}
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact{padding:16px}.fact b{font-size:24px}
+  .pill b{font-size:19px}
+  .pill{padding:12px 13px}.pill span{font-size:11.5px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact{padding:14px}.fact b{font-size:19px}.fact span{font-size:12px}
   .people{grid-template-columns:repeat(2,minmax(0,1fr))}
   .qrow{grid-auto-columns:minmax(240px,82vw)}
   .card-top .ava{width:96px;height:96px}
@@ -441,7 +447,7 @@ let QP=[];
 function renderQuotes(P){
   const D=P.filter(p=>p.seg&&(!S.seg||p.seg===S.seg));
   const Q=D.filter(p=>p.quote).sort((a,b)=>(hasAva(b)-hasAva(a))||(b.src==='tg')-(a.src==='tg')||b.quote.length-a.quote.length).slice(0,24);
-  const Fe=D.filter(p=>p.fears&&p.fears.length>8).slice(0,12);
+  const Fe=P.filter(p=>p.fears&&p.fears.length>8&&(!S.seg||p.seg===S.seg)).slice(0,30);
   QP=[...Q,...Fe];QP.forEach((p,i)=>p.__i=i);
   $('quotes').innerHTML=Q.map(p=>qcard(p,p.quote)).join('')||'<p class="note">Цитат пока нет.</p>';
   $('fearsbox').hidden=!Fe.length;$('fears').innerHTML=Fe.map(p=>qcard(p,p.fears,true)).join('');
